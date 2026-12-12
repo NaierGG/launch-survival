@@ -60,9 +60,9 @@ https://github.com/NaierGG/launch-survival
 https://naiergg.github.io/launch-survival/         (GitHub Pages, /docs)
 ```
 
-**Video**
+**Video** — 2:04, captions burned in; unlisted on the channel (no public post)
 ```
-docs/demo-video.mp4 — 2:04, captions burned in (upload link goes here)
+https://youtu.be/mNCbE8dqNfA
 ```
 
 **Track** — `Long Tail: Analytics, Data & Media with Coingecko Data`
@@ -79,5 +79,5 @@ docs/demo-video.mp4 — 2:04, captions burned in (upload link goes here)
 | README sections | ✅ "How CoinGecko API is used", "How Solana is used" |
 | 2–4 screenshots / shareable visuals | ✅ four chart PNGs in `charts/`, attribution inside each image |
 | attribution wherever data is shown | ✅ page, story, every chart, thread |
-| demo video ≤3 min | ✅ 2:04 |
+| demo video ≤3 min | ✅ 2:04, unlisted YouTube — https://youtu.be/mNCbE8dqNfA |
 | one project, one track | ✅ separate repo and question; shares only the API client with Pool Replay |
