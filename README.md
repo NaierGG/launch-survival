@@ -10,10 +10,11 @@ The usual answer is a screenshot of the winners. This is the cohort.
 
 | | |
 |---|---|
+| Live page | https://naiergg.github.io/launch-survival/ |
+| Video | 2:04 walkthrough, YouTube (unlisted) — https://youtu.be/mNCbE8dqNfA |
 | Track | Long Tail: Analytics, Data & Media with CoinGecko Data |
 | Cohort | 496 Solana pools born 2026-11-11 15:46 → 2026-11-12 15:41 UTC, captured 30 days later |
 | Method | Kaplan–Meier survival on time-to-economic-death, right-censored at capture |
-| Live | https://naiergg.github.io/launch-survival/ |
 | Runtime | Python 3.10+ standard library + Pillow (charts only). No key needed to rebuild the page |
 | Data | CoinGecko API (Onchain / GeckoTerminal) |
 
@@ -37,6 +38,7 @@ The survival curve, computed with censoring rather than a cut-off, is the whole 
 python3 -m autopsy scan        # capture a birth cohort and analyse every pool (needs a key)
 python3 -m autopsy brief       # write out/story.md — the findings and a publishable thread
 python3 -m autopsy charts      # write charts/*.png — four charts, attribution baked in
+python3 -m autopsy page        # write docs/index.html — the page, charts and data inlined
 python3 -m autopsy serve       # the page at http://127.0.0.1:8789
 ```
 
@@ -56,6 +58,13 @@ the data.
 | `2-volume.png` | median and dollar-weighted share of lifetime volume printed in the first hour, day, week |
 | `3-liquidity.png` | how many pools still hold $1k, $10k, $100k |
 | `4-venues.png` | silence by venue, so a reader can see which launchpad's cohort actually survived |
+
+### Screenshots of the live page
+
+| | |
+|---|---|
+| ![The page](screenshots/01-page.png) | ![The four charts](screenshots/02-charts.png) |
+| ![Survival and the loudest pools](screenshots/03-tables.png) | ![The postable thread](screenshots/04-thread.png) |
 
 ## How CoinGecko API is used
 

@@ -144,10 +144,10 @@ def liquidity(data) -> Image.Image:
     for i, (label, n, color) in enumerate(steps):
         y = top + i * 140
         d.text((110, y), label, font=f(FONT, 28), fill=TEXT)
-        bar_w = (W - 620) * (n / max(s["pools"], 1))
+        bar_w = (W - 800) * (n / max(s["pools"], 1))
         d.rounded_rectangle([420, y - 4, 420 + max(bar_w, 3), y + 46], 9, fill=tuple(color))
         d.text((430 + bar_w, y + 4), f"{n}", font=f(MONO, 30), fill=tuple(color))
-        d.text((520 + bar_w, y + 10), pct(n / max(s["pools"], 1), 1), font=f(MONO, 22), fill=FAINT)
+        d.text((560 + bar_w, y + 10), pct(n / max(s["pools"], 1), 1), font=f(MONO, 22), fill=FAINT)
     footer(d, "measured at capture from each pool's own reserve")
     return img
 
@@ -159,11 +159,12 @@ def venues(data) -> Image.Image:
     for i, row in enumerate(rows):
         y = top + i * 74
         d.text((110, y), row["label"], font=f(MONO, 24), fill=TEXT)
-        bar_w = (W - 760) * row["dead_share"]
+        bar_w = (W - 900) * row["dead_share"]
         color = BAD if row["dead_share"] > 0.6 else (WARN if row["dead_share"] > 0.3 else GOOD)
         d.rounded_rectangle([430, y + 2, 430 + max(bar_w, 3), y + 38], 8, fill=color)
         d.text((440 + bar_w, y + 4), pct(row["dead_share"]), font=f(MONO, 24), fill=color)
-        d.text((700 + bar_w, y + 6), f"{row['n']} pools · median life {hours(row['median_lifetime_hours'])}",
+        # fixed annotation column: at a bar-relative x the last columns ran off the 1600px canvas
+        d.text((1250, y + 6), f"n={row['n']} · life {hours(row['median_lifetime_hours'])}",
                font=f(FONT, 20), fill=FAINT)
     footer(d, "venues with at least 3 pools in the cohort")
     return img
