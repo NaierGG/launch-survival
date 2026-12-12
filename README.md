@@ -11,7 +11,7 @@ The usual answer is a screenshot of the winners. This is the cohort.
 | | |
 |---|---|
 | Live page | https://naiergg.github.io/launch-survival/ |
-| Video | 2:04 walkthrough, YouTube (unlisted) — https://youtu.be/mNCbE8dqNfA |
+| Video | 2:04 walkthrough, YouTube (unlisted) — https://youtu.be/iP8et-StrPo |
 | Track | Long Tail: Analytics, Data & Media with CoinGecko Data |
 | Cohort | 496 Solana pools born 2026-11-11 15:46 → 2026-11-12 15:41 UTC, captured 30 days later |
 | Method | Kaplan–Meier survival on time-to-economic-death, right-censored at capture |
