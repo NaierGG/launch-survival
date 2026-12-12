@@ -31,6 +31,14 @@ def cmd_charts(args):
     return 0
 
 
+def cmd_page(args):
+    """Write docs/index.html: the page with the charts inlined and the data baked in."""
+    from . import export
+
+    print(export.write(cohort.load(args.file), args.out))
+    return 0
+
+
 def cmd_serve(args):
     from . import server
 
@@ -56,6 +64,11 @@ def main(argv=None):
     ch.add_argument("--file", default=None)
     ch.add_argument("--dir", default=None)
     ch.set_defaults(func=cmd_charts)
+
+    pg = sub.add_parser("page", help="write docs/index.html with the charts and data baked in")
+    pg.add_argument("--file", default=None)
+    pg.add_argument("--out", default=None)
+    pg.set_defaults(func=cmd_page)
 
     s = sub.add_parser("serve", help="serve the page")
     s.add_argument("--file", default=None)

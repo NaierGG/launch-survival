@@ -103,7 +103,10 @@ document.getElementById("hero").innerHTML = [
   ["liquidity left", usd(s.liquidity.reserve_total_usd), `median real pool holds ${usd(s.liquidity.median_reserve_usd)}`],
 ].map(([k,v,n]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join("");
 
-document.getElementById("finds").innerHTML = DATA.findings.map(f => `<li>${f}</li>`).join("");
+// the findings carry **emphasis** markers from the story; render them, don't print the asterisks
+function bold(s){ return String(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }
+
+document.getElementById("finds").innerHTML = DATA.findings.map(f => `<li>${bold(f)}</li>`).join("");
 
 const captions = {
   "1-survival.png": "Kaplan–Meier, censored at capture — still trading = ≥$1k of trailing 24h volume",
