@@ -105,24 +105,28 @@ def survival(data) -> Image.Image:
 def concentration(data) -> Image.Image:
     s = data["study"]["concentration"]
     img, d = canvas("Where a launch's volume actually prints",
-                    "share of lifetime traded volume, by how old the pool was")
+                    "share of lifetime traded volume, by how old the pool was · solid = the median pool, outline = all dollars")
     rows = [
         ("first hour", s["median_share_first_hour"], s["weighted_share_first_hour"], ACC),
         ("first day", s["median_share_first_day"], s["weighted_share_first_day"], ACC2),
         ("first week", s["median_share_first_week"], None, WARN),
     ]
-    top = 260
+    left, right = 330, W - 170
+    top = 250
     for i, (label, median, weighted, color) in enumerate(rows):
-        y = top + i * 170
+        y = top + i * 175
         d.text((110, y), label, font=f(FONT_B, 30), fill=TEXT)
-        bar_w = (W - 520) * (median or 0)
-        d.rounded_rectangle([300, y - 6, 300 + max(bar_w, 4), y + 54], 10, fill=color)
-        d.text((300 + bar_w + 18, y + 8), pct(median, 1), font=f(MONO, 30), fill=color)
-        note = "median pool"
+        span = right - left
+        bar_h = 34
+        d.rounded_rectangle([left, y, left + max(span * (median or 0), 4), y + bar_h], 8, fill=color)
+        d.text((left + span * (median or 0) + 16, y + 2), pct(median, 1), font=f(MONO, 27), fill=color)
         if weighted is not None:
-            note += f"   ·   {pct(weighted, 1)} of every dollar the cohort traded"
-        d.text((300, y + 66), note, font=f(FONT, 22), fill=DIM)
-    footer(d, "median = the middle pool's own share · weighted = dollars, not pools")
+            w_top = y + bar_h + 12
+            d.rounded_rectangle([left, w_top, left + max(span * weighted, 4), w_top + bar_h], 8, outline=color, width=3)
+            d.text((left + span * weighted + 16, w_top + 2), pct(weighted, 1) + " of all dollars",
+                   font=f(MONO, 24), fill=DIM)
+        d.text((110, y + bar_h + 18), "median pool", font=f(FONT, 20), fill=FAINT)
+    footer(d, "every window is anchored at the pool's birth · a pool that opened into silence earns a zero")
     return img
 
 
