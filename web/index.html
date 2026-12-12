@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch Autopsy — what a Solana launch looks like after 30 days</title>
+<style>
+  :root{--bg:#07090c;--panel:#0d1117;--line:#1d2836;--text:#e6edf3;--dim:#8b98a9;--faint:#5b6779;
+        --good:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff;--acc2:#a371f7;
+        --mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif}
+  a{color:var(--acc);text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:28px 22px 90px}
+  header{border-bottom:1px solid var(--line);padding-bottom:20px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:flex-start}
+  h1{font-size:26px;margin:0;letter-spacing:-.4px}
+  .sub{color:var(--dim);font-size:13.5px;margin-top:6px;max-width:640px}
+  .meta{color:var(--faint);font:12px var(--mono);text-align:right}
+  .hero{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0 6px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 17px}
+  .kpi .k{color:var(--faint);font-size:11px;text-transform:uppercase;letter-spacing:.07em}
+  .kpi .v{font-size:30px;font-weight:650;margin-top:6px;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+  .kpi .n{color:var(--dim);font-size:11.5px;margin-top:5px}
+  section{margin-top:30px}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);margin:0 0 12px}
+  .finds{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 20px;margin:0}
+  .finds li{margin:14px 0;color:#cfd8e3}
+  .finds b{color:#fff}
+  figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
+  figure img{width:100%;display:block;border-radius:8px}
+  figcaption{color:var(--faint);font-size:11.5px;padding:8px 6px 2px;font-family:var(--mono)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:right;color:var(--faint);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+  th:first-child,td:first-child{text-align:left}
+  td{padding:8px 10px;border-bottom:1px solid #131a24;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pill{padding:1px 8px;border-radius:20px;font-size:10.5px;border:1px solid var(--line)}
+  .pill.alive{color:var(--good);border-color:#1c3a24;background:#0d1f14}
+  .pill.dead{color:var(--bad);border-color:#3d1a1a;background:#1e0e0e}
+  .thread{background:#0b0f15;border:1px solid var(--line);border-radius:12px;padding:18px 20px;font:14px/1.7 var(--mono);color:#c7d2de;white-space:pre-wrap}
+  footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px;color:var(--faint);font-size:12px}
+  .gr{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:900px){.hero{grid-template-columns:1fr 1fr}.gr{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Launch Autopsy</h1>
+      <div class="sub">Every Solana pool born in one 24-hour window, followed to age 30 days: when it died,
+        where its volume went, and what is left.</div>
+    </div>
+    <div class="meta" id="meta"></div>
+  </header>
+
+  <div class="hero" id="hero"></div>
+
+  <section>
+    <h2>What the data says</h2>
+    <ul class="finds" id="finds"></ul>
+  </section>
+
+  <section>
+    <h2>The four charts</h2>
+    <div class="gr" id="charts"></div>
+  </section>
+
+  <section>
+    <h2>Survival of a launch</h2>
+    <table><thead><tr><th>age</th><th>still trading</th><th>half-life view</th></tr></thead>
+      <tbody id="km"></tbody></table>
+  </section>
+
+  <section>
+    <h2>The loudest pools</h2>
+    <table><thead><tr>
+      <th>pool</th><th>venue</th><th>bars</th><th>lifetime</th><th>volume</th>
+      <th>share of cohort</th><th>day-one share</th><th>liquidity now</th><th>status</th></tr></thead>
+      <tbody id="pools"></tbody></table>
+  </section>
+
+  <section>
+    <h2>Post it</h2>
+    <div class="thread" id="thread"></div>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+<script>
+const DATA = /*__DATA__*/null;
+const usd = v => v == null ? "—" : v >= 1e9 ? "$" + (v/1e9).toFixed(2) + "B" : v >= 1e6 ? "$" + (v/1e6).toFixed(2) + "M"
+             : v >= 1e3 ? "$" + (v/1e3).toFixed(1) + "k" : "$" + Math.round(v);
+const pct = (v, d=0) => v == null ? "—" : (v*100).toFixed(d) + "%";
+const hrs = h => h == null ? "—" : h < 48 ? Math.round(h) + "h" : (h/24).toFixed(1) + "d";
+
+document.getElementById("meta").innerHTML =
+  `cohort ${DATA.cohort_size} pools<br>captured ${DATA.captured_at_iso}`;
+const s = DATA.study;
+document.getElementById("hero").innerHTML = [
+  ["pools in the cohort", DATA.cohort_size, `${s.graduated.real_pools} reached a real pool · ${s.graduated.on_curve} still on a launchpad curve`],
+  ["no longer trade $1k/day", pct(s.dead_share), `median pool crosses that line at ${hrs(s.median_lifetime_hours)}`],
+  ["volume in 10 pools", pct(DATA.top_pools.slice(0,10).reduce((a,p)=>a+p.volume_share,0)), `${pct(s.concentration.weighted_share_first_day)} of all volume printed in a pool's first day`],
+  ["liquidity left", usd(s.liquidity.reserve_total_usd), `median real pool holds ${usd(s.liquidity.median_reserve_usd)}`],
+].map(([k,v,n]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join("");
+
+document.getElementById("finds").innerHTML = DATA.findings.map(f => `<li>${f}</li>`).join("");
+
+const captions = {
+  "1-survival.png": "Kaplan–Meier, censored at capture — still trading = ≥$1k of trailing 24h volume",
+  "2-volume.png": "where a pool's lifetime volume printed, by age at trade",
+  "3-liquidity.png": "liquidity held at capture, by size floor",
+  "4-venues.png": "share of each venue's pools that are no longer markets",
+};
+document.getElementById("charts").innerHTML = Object.entries(DATA.charts).map(([name, b64]) =>
+  `<figure><img alt="${name}" src="data:image/png;base64,${b64}"><figcaption>${captions[name]||name}</figcaption></figure>`).join("");
+
+document.getElementById("km").innerHTML = s.km.map(p =>
+  `<tr><td>${hrs(p.hours)}</td><td>${pct(p.survival,1)}</td><td style="text-align:left;color:#5b6779">${'█'.repeat(Math.round(p.survival*40))}</td></tr>`).join("");
+
+document.getElementById("pools").innerHTML = DATA.top_pools.slice(0,20).map(p =>
+  `<tr><td>${p.name||"?"}</td><td>${p.dex}</td><td>${p.bars}</td><td>${hrs(p.lifetime_hours)}</td>
+   <td>${usd(p.volume_total_usd)}</td><td>${pct(p.volume_share,1)}</td><td>${pct(p.share_first_day,0)}</td>
+   <td>${usd(p.reserve_usd)}</td><td><span class="pill ${p.dead?'dead':'alive'}">${p.dead?'dead':'alive'}</span></td></tr>`).join("");
+
+document.getElementById("thread").textContent = DATA.thread.map((line,i) => `${i+1}. ${line}`).join("\n\n");
+
+document.getElementById("foot").innerHTML =
+  `Data provided by <a href="https://www.coingecko.com/en/api">CoinGecko</a> · On-chain data provided by ` +
+  `<a href="https://www.geckoterminal.com">GeckoTerminal</a> · replay it yourself: <span style="font-family:var(--mono)">` +
+  `python3 -m autopsy scan</span> · charts in <span style="font-family:var(--mono)">charts/</span>`;
+</script>
+</body>
+</html>
